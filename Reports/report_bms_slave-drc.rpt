@@ -1,13 +1,10 @@
 ** Drc report for bms_slave.kicad_pcb **
-** Created on 2026-11-20T18:45:07 **
+** Created on 2026-12-01T15:01:19 **
 
-** Found 84 DRC violations **
+** Found 77 DRC violations **
 [skew_out_of_range]: Skew between tracks out of range (rule 'Daisy skew' max skew 0.5000 mm; actual -2.3786 mm; target net length 6.6468 mm (from /Project Architecture/Connectors/COMH.N); actual 4.2683 mm)
     ; error
     @(170.1 mm, 77.0 mm): Track [/Project Architecture/Connectors/COMH.P] on L1, length 0.2828 mm
-[malformed_courtyard]: Footprint has malformed courtyard (self-intersecting)
-    ; error
-    @(107.1 mm, 92.9929 mm): Footprint U6
 [malformed_courtyard]: Footprint has malformed courtyard (not a closed shape)
     ; error
     @(107.1 mm, 92.9929 mm): Footprint U6
@@ -20,9 +17,6 @@
 [malformed_courtyard]: Footprint has malformed courtyard (self-intersecting)
     ; error
     @(107.1 mm, 92.9929 mm): Footprint U6
-[malformed_courtyard]: Footprint has malformed courtyard (not a closed shape)
-    ; error
-    @(107.1 mm, 92.9929 mm): Footprint U6
 [malformed_courtyard]: Footprint has malformed courtyard (self-intersecting)
     ; error
     @(107.1 mm, 92.9929 mm): Footprint U6
@@ -35,9 +29,6 @@
 [malformed_courtyard]: Footprint has malformed courtyard (self-intersecting)
     ; error
     @(107.1 mm, 92.9929 mm): Footprint U6
-[malformed_courtyard]: Footprint has malformed courtyard (self-intersecting)
-    ; error
-    @(107.1 mm, 95.1371 mm): Footprint U5
 [malformed_courtyard]: Footprint has malformed courtyard (not a closed shape)
     ; error
     @(107.1 mm, 95.1371 mm): Footprint U5
@@ -48,9 +39,6 @@
     ; error
     @(107.1 mm, 95.1371 mm): Footprint U5
 [malformed_courtyard]: Footprint has malformed courtyard (self-intersecting)
-    ; error
-    @(107.1 mm, 95.1371 mm): Footprint U5
-[malformed_courtyard]: Footprint has malformed courtyard (not a closed shape)
     ; error
     @(107.1 mm, 95.1371 mm): Footprint U5
 [malformed_courtyard]: Footprint has malformed courtyard (self-intersecting)
@@ -92,19 +80,22 @@
 [malformed_courtyard]: Footprint has malformed courtyard (self-intersecting)
     ; error
     @(107.1 mm, 86.1379 mm): Footprint U8
-[malformed_courtyard]: Footprint has malformed courtyard (not a closed shape)
-    ; error
-    @(107.1 mm, 86.1379 mm): Footprint U8
-[malformed_courtyard]: Footprint has malformed courtyard (not a closed shape)
-    ; error
-    @(107.1 mm, 86.1379 mm): Footprint U8
 [malformed_courtyard]: Footprint has malformed courtyard (self-intersecting)
     ; error
     @(107.1 mm, 86.1379 mm): Footprint U8
 [malformed_courtyard]: Footprint has malformed courtyard (not a closed shape)
     ; error
     @(107.1 mm, 86.1379 mm): Footprint U8
+[malformed_courtyard]: Footprint has malformed courtyard (not a closed shape)
+    ; error
+    @(107.1 mm, 86.1379 mm): Footprint U8
 [malformed_courtyard]: Footprint has malformed courtyard (self-intersecting)
+    ; error
+    @(107.1 mm, 86.1379 mm): Footprint U8
+[malformed_courtyard]: Footprint has malformed courtyard (self-intersecting)
+    ; error
+    @(107.1 mm, 86.1379 mm): Footprint U8
+[malformed_courtyard]: Footprint has malformed courtyard (not a closed shape)
     ; error
     @(107.1 mm, 86.1379 mm): Footprint U8
 [malformed_courtyard]: Footprint has malformed courtyard (self-intersecting)
@@ -118,7 +109,7 @@
     @(107.1 mm, 86.1379 mm): Footprint U8
 [malformed_courtyard]: Footprint has malformed courtyard (self-intersecting)
     ; error
-    @(107.1 mm, 79.3029 mm): Footprint U10
+    @(107.1 mm, 86.1379 mm): Footprint U8
 [malformed_courtyard]: Footprint has malformed courtyard (self-intersecting)
     ; error
     @(107.1 mm, 79.3029 mm): Footprint U10
@@ -170,9 +161,6 @@
 [malformed_courtyard]: Footprint has malformed courtyard (self-intersecting)
     ; error
     @(107.1 mm, 81.4521 mm): Footprint U9
-[malformed_courtyard]: Footprint has malformed courtyard (self-intersecting)
-    ; error
-    @(107.1 mm, 88.2871 mm): Footprint U7
 [malformed_courtyard]: Footprint has malformed courtyard (not a closed shape)
     ; error
     @(107.1 mm, 88.2871 mm): Footprint U7
@@ -185,16 +173,7 @@
 [malformed_courtyard]: Footprint has malformed courtyard (self-intersecting)
     ; error
     @(107.1 mm, 88.2871 mm): Footprint U7
-[malformed_courtyard]: Footprint has malformed courtyard (not a closed shape)
-    ; error
-    @(107.1 mm, 88.2871 mm): Footprint U7
 [malformed_courtyard]: Footprint has malformed courtyard (self-intersecting)
-    ; error
-    @(107.1 mm, 88.2871 mm): Footprint U7
-[malformed_courtyard]: Footprint has malformed courtyard (self-intersecting)
-    ; error
-    @(107.1 mm, 88.2871 mm): Footprint U7
-[malformed_courtyard]: Footprint has malformed courtyard (not a closed shape)
     ; error
     @(107.1 mm, 88.2871 mm): Footprint U7
 [malformed_courtyard]: Footprint has malformed courtyard (self-intersecting)
@@ -205,7 +184,7 @@
     @(107.1 mm, 88.2871 mm): Footprint U7
 [malformed_courtyard]: Footprint has malformed courtyard (self-intersecting)
     ; error
-    @(107.1 mm, 99.8429 mm): Footprint U4
+    @(107.1 mm, 88.2871 mm): Footprint U7
 [malformed_courtyard]: Footprint has malformed courtyard (not a closed shape)
     ; error
     @(107.1 mm, 99.8429 mm): Footprint U4
@@ -215,7 +194,7 @@
 [malformed_courtyard]: Footprint has malformed courtyard (self-intersecting)
     ; error
     @(107.1 mm, 99.8429 mm): Footprint U4
-[malformed_courtyard]: Footprint has malformed courtyard (not a closed shape)
+[malformed_courtyard]: Footprint has malformed courtyard (self-intersecting)
     ; error
     @(107.1 mm, 99.8429 mm): Footprint U4
 [malformed_courtyard]: Footprint has malformed courtyard (self-intersecting)
@@ -257,6 +236,15 @@
 
 ** Found 0 unconnected pads **
 
-** Found 0 Footprint errors **
+** Found 3 Footprint errors **
+[footprint_symbol_mismatch]: Footprint attributes don't match symbol: 'Do not populate' settings differ
+    ; warning
+    @(173.25 mm, 95.5 mm): Footprint J1
+[footprint_symbol_mismatch]: Footprint attributes don't match symbol: 'Do not populate' settings differ
+    ; warning
+    @(173.25 mm, 78.0 mm): Footprint J2
+[footprint_symbol_mismatch]: Footprint attributes don't match symbol: 'Do not populate' settings differ
+    ; warning
+    @(110.5 mm, 87.5 mm): Footprint J3
 
 ** End of Report **

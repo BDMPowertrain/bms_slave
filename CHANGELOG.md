@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.3.2] - 2026-12-01
+
 ## [1.3.1] - 2026-11-20
 
 ## [1.3.0] - 2026-11-20
@@ -29,7 +31,8 @@
 
 - Inital Release.
 
-[unreleased]: https://github.com/BDMPowertrain/bms_slave/compare/1.3.1...HEAD
+[unreleased]: https://github.com/BDMPowertrain/bms_slave/compare/1.3.2...HEAD
+[1.3.2]: https://github.com/BDMPowertrain/bms_slave/compare/1.3.1...1.3.2
 [1.3.1]: https://github.com/BDMPowertrain/bms_slave/compare/1.3.0...1.3.1
 [1.3.0]: https://github.com/BDMPowertrain/bms_slave/compare/1.2.0...1.3.0
 [1.2.0]: https://github.com/BDMPowertrain/bms_slave/compare/1.1.0...1.2.0

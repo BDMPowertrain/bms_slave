@@ -58,6 +58,9 @@ Ref,Val,Package,PosX,PosY,Rot,Side
 "H2","MountingHole","MountingHole_3.2mm_M3",8.0000,41.0000,0.0000,top
 "H3","MountingHole","MountingHole_3.2mm_M3",61.5000,41.0000,0.0000,top
 "H4","MountingHole","MountingHole_3.2mm_M3",61.5000,4.0000,0.0000,top
+"J1","0436500200","CONN_SD-43650-001_02_MOL",70.7500,14.5000,90.0000,top
+"J2","0430450200","CONN_SD-43045-001_02_MOL",70.7500,32.0000,90.0000,top
+"J3","IPS1-110-01-L-D","SAMTEC_IPS1-110-01-L-D",8.0000,22.5000,90.0000,top
 "JP1","SolderJumper_2_Open","SolderJumper-2_P1.3mm_Open_Pad1.0x1.5mm",43.5000,39.7500,90.0000,bottom
 "Q1","ZXTN4004KQTC","DPAK_04KQTC_DIO",32.1931,35.5000,90.0000,top
 "R1","30","R_0603_1608Metric",27.8500,27.0000,-90.0000,top
