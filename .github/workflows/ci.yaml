@@ -241,6 +241,13 @@ jobs:
         with:
           tag: ${{ env.release_version }}
 
+      # The step above leaves a bare `## [Unreleased]` heading. Put the
+      # Fixed/Added/Changed/Removed template back so every release starts
+      # from the same notes template. Committed with the outputs below.
+      - name: Restore release notes template
+        if: steps.determine-version-and-args.outputs.is_release == 'true'
+        run: python3 configure.py --reset-changelog
+
       - name: Cache 3D models data
         id: models-cache
         uses: actions/cache@v5
@@ -248,11 +255,11 @@ jobs:
           path: ~/cache_3d
           key: cache_3d
 
+      # Generate notes (skipped for DRAFT variant)
       - name: Check drawing frames and manufacturing notes
         if: env.kibot_variant != 'DRAFT'
         run: python3 configure.py --check-drawings
 
-      # Generate notes (skipped for DRAFT variant)
       - name: Generate notes (KiCad 10)
         if: env.kibot_variant != 'DRAFT'
         uses: INTI-CMNB/KiBot@v2_dk10

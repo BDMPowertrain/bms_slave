@@ -111,7 +111,7 @@ groups:
   - name: tables
     outputs:
       - @CSV_COMP_COUNT_OUPUT@
-      # - @CSV_IMPEDANCE_TABLE_OUTPUT@   # Tier 2 - enable via configure.py
+      # - @CSV_IMPEDANCE_TABLE_OUTPUT@   # Tier 2 — configure.py uncomments this line when enabled
       - @CSV_DRILL_TABLE_OUTPUT@
       - testpoints
       - notes

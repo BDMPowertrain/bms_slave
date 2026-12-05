@@ -377,29 +377,108 @@ def git_version_tags():
 NOTE_CATEGORIES = ("Fixed", "Added", "Changed", "Removed")
 # The template's example bullets, which mean "nothing written yet".
 NOTE_PLACEHOLDERS = {"Fixes", "Additions", "Changes", "Deletions"}
-UNRELEASED_RE = re.compile(r"^## \[Unreleased\][^\n]*\n(.*?)(?=^## |\Z)", re.MULTILINE | re.DOTALL)
+# A section ends at the next `## ` heading or at the link-reference footer
+# (`[1.0.0]: https://...`), same as get_changelog.py's RELEASE_RE.
+_SECTION_END = r"(?=^## |^\[[^\]\n]+\]:|\Z)"
+UNRELEASED_RE = re.compile(r"^## \[Unreleased\][^\n]*\n(.*?)" + _SECTION_END, re.MULTILINE | re.DOTALL)
+RELEASE_RE = re.compile(r"^## \[(\d+\.\d+\.\d+)\] - (\d{4}-\d{2}-\d{2})[^\n]*\n(.*?)" + _SECTION_END,
+                        re.MULTILINE | re.DOTALL)
+# What every release's notes start from: the categories, each with its
+# placeholder bullet. Placeholders never reach the published notes.
+UNRELEASED_TEMPLATE = "".join(f"### {c}\n\n-   {p}\n\n" for c, p in zip(
+    NOTE_CATEGORIES, ("Fixes", "Additions", "Changes", "Deletions")))
+_BULLET_RE = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+")
+
+
+def parse_release_notes_body(body):
+    """{category: [bullet, ...]} from the body of a notes section, standard
+    categories first. Every non-blank line is a note - a `- ` bullet or
+    plain text - except an indented line right after a note, which
+    continues it. Placeholder bullets are dropped. Text before any heading
+    goes under Changed."""
+    notes = {c: [] for c in NOTE_CATEGORIES}
+    category = "Changed"
+    previous_was_note = False
+    for line in body.replace("\r\n", "\n").split("\n"):
+        stripped = line.strip()
+        if not stripped:
+            previous_was_note = False
+            continue
+        if re.match(r"^#{1,6}\s", stripped):
+            name = re.sub(r"^#{1,6}\s+", "", stripped).strip()
+            if stripped.startswith("### ") and name:
+                category = next((c for c in notes if c.lower() == name.lower()), name)
+                notes.setdefault(category, [])
+            previous_was_note = False
+            continue
+        if re.match(r"^\[[^\]\n]+\]:", stripped):  # pasted link reference
+            continue
+        if _BULLET_RE.match(line):
+            bullet = _BULLET_RE.sub("", line, count=1).strip()
+            if bullet and bullet not in NOTE_PLACEHOLDERS:
+                notes[category].append(bullet)
+                previous_was_note = True
+            else:
+                previous_was_note = False
+        elif previous_was_note and line[:1].isspace() and notes[category]:
+            notes[category][-1] += "\n    " + stripped
+        elif stripped not in NOTE_PLACEHOLDERS:
+            notes[category].append(stripped)
+            previous_was_note = True
+    return notes
 
 
 def read_release_notes(text):
-    """{category: [bullet, ...]} from the [Unreleased] section, standard
-    categories first. Placeholder bullets are dropped; a non-bullet line is
-    kept as a continuation of the bullet above it."""
-    notes = {c: [] for c in NOTE_CATEGORIES}
+    """{category: [bullet, ...]} from CHANGELOG text's [Unreleased] section."""
     m = UNRELEASED_RE.search(text)
-    if not m:
-        return notes
-    category = "Changed"
-    for line in m.group(1).split("\n"):
-        if line.startswith("### "):
-            category = line[4:].strip()
-            notes.setdefault(category, [])
-        elif re.match(r"^\s*[-*]\s+", line):
-            bullet = re.sub(r"^\s*[-*]\s+", "", line).strip()
-            if bullet not in NOTE_PLACEHOLDERS:
-                notes[category].append(bullet)
-        elif line.strip() and notes[category]:
-            notes[category][-1] += "\n    " + line.strip()
-    return notes
+    return parse_release_notes_body(m.group(1) if m else "")
+
+
+def unreleased_body(text):
+    """What the release-notes editor starts from: the [Unreleased] section,
+    or the template when that section is missing or has no notes yet."""
+    m = UNRELEASED_RE.search(text)
+    if m and any(parse_release_notes_body(m.group(1)).values()):
+        return m.group(1).strip("\n") + "\n"
+    return UNRELEASED_TEMPLATE.rstrip("\n") + "\n"
+
+
+def reset_unreleased(text):
+    """CHANGELOG text with a fresh template [Unreleased] section. Used by CI
+    right after a release renamed the old one, so the next release starts
+    from the same template. An [Unreleased] section that already has real
+    notes is left alone."""
+    m = UNRELEASED_RE.search(text)
+    if m and any(parse_release_notes_body(m.group(1)).values()):
+        return text
+    section = "## [Unreleased]\n\n" + UNRELEASED_TEMPLATE
+    if m:
+        rest = text[m.end():]
+        if not rest.strip():  # last section in the file: no blank line after it
+            return text[:m.start()] + section.rstrip("\n") + "\n"
+        return text[:m.start()] + section + rest
+    first = re.search(r"^## ", text, re.MULTILINE)
+    if first:
+        return text[:first.start()] + section + text[first.start():]
+    return (text.rstrip("\n") + "\n\n" if text.strip() else "# Changelog\n\n") + section
+
+
+def previous_releases(text):
+    """[(version, date, body)] of the released sections, newest first."""
+    return [(v, d, body.strip("\n")) for v, d, body in RELEASE_RE.findall(text)]
+
+
+def format_previous_releases(text):
+    releases = previous_releases(text)
+    if not releases:
+        return "No releases yet."
+    return "\n\n".join(f"## {v} - {d}\n\n{body}" for v, d, body in releases)
+
+
+def print_previous_releases(text):
+    heading("Previous releases (CHANGELOG.md)")
+    for line in format_previous_releases(text).split("\n"):
+        print(f"    {line}".rstrip())
 
 
 def write_release_notes(text, notes):
@@ -429,6 +508,7 @@ def edit_release_notes(plan):
     `plan`. Returns False if the user backs out of releasing empty notes."""
     text = plan.text_of(CHANGELOG) if CHANGELOG.exists() else ""
     notes = read_release_notes(text)
+    print_previous_releases(text)
     heading("Release notes (CHANGELOG.md [Unreleased])")
     print_release_notes(notes)
     if ask_yes_no("Edit the release notes now?", default=not any(notes.values())):
@@ -1251,6 +1331,21 @@ def action_stage(dry_run, requested=None, version=None):
     commit(plan, dry_run)
 
 
+def action_reset_changelog(dry_run):
+    """Non-interactive: restore the template [Unreleased] section."""
+    text = read(CHANGELOG) if CHANGELOG.exists() else ""
+    plan = Plan()
+    plan.write(CHANGELOG, reset_unreleased(text), "template [Unreleased] section")
+    if plan.empty():
+        print("CHANGELOG.md's [Unreleased] section already has notes or the template; left as is.")
+        return
+    if dry_run:
+        print(plan.summary() + "\n(--dry-run: nothing written)")
+        return
+    plan.apply()
+    print("CHANGELOG.md: started a fresh template [Unreleased] section.")
+
+
 def plan_stage(plan, requested, version=""):
     current = read_stage()
     current_version = read_release_version() if current == "RELEASED" else ""
@@ -1683,12 +1778,17 @@ def main():
     parser.add_argument("--check", action="store_true", help="Validate the config; exit 1 if there are problems.")
     parser.add_argument("--check-drawings", action="store_true", help="Validate the drawing frames and notes before rendering.")
     parser.add_argument("--fix", action="store_true", help="With --check, auto-fix fixable problems.")
+    parser.add_argument("--reset-changelog", action="store_true",
+                        help="Give CHANGELOG.md a fresh template [Unreleased] section (CI runs this after a release).")
     parser.add_argument("--dry-run", action="store_true", help="Show what would change without writing.")
     args = parser.parse_args()
 
     try:
         if args.check_drawings:
             sys.exit(0 if check_drawings() else 1)
+        if args.reset_changelog:
+            action_reset_changelog(args.dry_run)
+            return
         fix_remote_library_paths(dry_run=args.dry_run)
         if args.check:
             sys.exit(0 if action_check(fix=args.fix, dry_run=args.dry_run) else 1)

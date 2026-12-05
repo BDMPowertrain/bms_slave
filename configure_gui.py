@@ -1,4 +1,8 @@
-"""Desktop forms for the project configuration tool."""
+#!/usr/bin/env python3
+"""Desktop forms for the project configuration tool.
+
+Normally opened by ./configure.py; running this file directly does the same.
+"""
 
 import io
 import tkinter as tk
@@ -379,9 +383,18 @@ class Configurator:
         ttk.Label(version_row, text="Release version").pack(side="left", padx=(0, 10))
         ttk.Entry(version_row, textvariable=version, width=15).pack(side="left")
         changelog = config.read(config.CHANGELOG) if config.CHANGELOG.exists() else ""
-        unreleased = config.UNRELEASED_RE.search(changelog)
-        ttk.Label(release, text="Release notes · [Unreleased]").pack(anchor="w", pady=(0, 5))
-        notes = self.editor(release, unreleased[1] if unreleased else "", height=9, wrap="word")
+        start_text = config.unreleased_body(changelog)
+        tabs = ttk.Notebook(release)
+        tabs.pack(fill="both", expand=True)
+        notes_page = ttk.Frame(tabs, padding=8)
+        tabs.add(notes_page, text="Release notes · [Unreleased]")
+        ttk.Label(notes_page, text="Type each change on its own line under its heading. "
+                  "Placeholder lines (Fixes, Additions, ...) and empty headings are left out.",
+                  style="Meta.TLabel", wraplength=480).pack(anchor="w", pady=(0, 5))
+        notes = self.editor(notes_page, start_text, height=9, wrap="word")
+        history_page = ttk.Frame(tabs, padding=8)
+        tabs.add(history_page, text="Previous releases")
+        self.editor(history_page, config.format_previous_releases(changelog), height=9, readonly=True, wrap="word")
         reviewed = tk.BooleanVar(self.root)
         review = ttk.Frame(release)
         review.pack(fill="x", pady=(8, 0))
@@ -416,13 +429,16 @@ class Configurator:
                     raise config.ConfigError(error)
                 if not reviewed.get():
                     raise config.ConfigError("Review the Manufacturing page and confirm the release review.")
-                release_notes = config.read_release_notes("## [Unreleased]\n" + notes_text)
+                release_notes = config.parse_release_notes_body(notes_text)
                 if not any(release_notes.values()) and not messagebox.askyesno(
                     "Empty release notes", "Prepare this release with empty notes?", parent=self.root, default="no"
                 ):
-                    return plan
-                if notes_text != self.baseline[2]:
-                    plan.write(config.CHANGELOG, config.write_release_notes(changelog, release_notes), "release notes")
+                    tabs.select(notes_page)
+                    notes.focus_set()
+                    raise config.ConfigError("Release not prepared · add release notes first.")
+                # Always written, even if untouched: it drops the template's
+                # placeholders, so the published notes never show them.
+                plan.write(config.CHANGELOG, config.write_release_notes(changelog, release_notes), "release notes")
             else:
                 number = ""
             config.plan_stage(plan, requested, number)
@@ -502,3 +518,10 @@ class Configurator:
         dialog.bind("<Escape>", lambda _event: dialog.destroy())
         dialog.grab_set()
         cancel.focus_set()
+
+
+if __name__ == "__main__":
+    # Same entry point as ./configure.py (opens this window, or the terminal
+    # menu if there's no display), so both commands behave identically.
+    import configure
+    configure.main()
